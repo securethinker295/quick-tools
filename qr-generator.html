@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QR Code Generator</title>
+    <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      body {
+        max-width: none;
+      }
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+      .main-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        margin-top: 2rem;
+      }
+      #qrMount {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 300px;
+      }
+      #qrPlaceholder {
+        padding: 3rem;
+        border: 2px dashed #ccc;
+        border-radius: 8px;
+        text-align: center;
+        color: #666;
+        font-size: 1.1rem;
+      }
+      .form-group {
+        margin-bottom: 1rem;
+      }
+      label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+      }
+      textarea {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-family: inherit;
+        min-height: 120px;
+        resize: vertical;
+      }
+      input[type="text"],
+      select {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+      .style-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      .accordion {
+        margin-top: 1.5rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+      }
+      .accordion-header {
+        padding: 1rem;
+        background: #f8f9fa;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      .accordion-header:hover {
+        background: #e9ecef;
+      }
+      .accordion-content {
+        padding: 1rem;
+        display: none;
+      }
+      .accordion-content.show {
+        display: block;
+      }
+      .color-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      input[type="color"] {
+        width: 100%;
+        height: 40px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      #logoPreview {
+        max-width: 80px;
+        margin-top: 0.5rem;
+        border-radius: 4px;
+      }
+      @media (max-width: 968px) {
+        .main-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>QR Code Generator</h1>
+      <p><a href="index.html">← Back to Home</a></p>
+
+      <div class="main-layout">
+        <!-- Left: Input & Essential Options -->
+        <div>
+          <div class="form-group">
+            <label for="textInput">Text or URL:</label>
+            <textarea
+              id="textInput"
+              placeholder="Enter text or URL..."
+            ></textarea>
+          </div>
+
+          <div class="style-row">
+            <div class="form-group">
+              <label for="dotsStyle">Dots Style:</label>
+              <select id="dotsStyle">
+                <option value="square">Square</option>
+                <option value="rounded">Rounded</option>
+                <option value="dots">Dots</option>
+                <option value="classy">Classy</option>
+                <option value="classy-rounded">Classy Rounded</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cornerSquareStyle">Corner Style:</label>
+              <select id="cornerSquareStyle">
+                <option value="square">Square</option>
+                <option value="extra-rounded">Extra Rounded</option>
+                <option value="dot">Dot</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="fileName">File Name:</label>
+            <input type="text" id="fileName" placeholder="qr-code" />
+          </div>
+
+          <button id="downloadBtn" disabled>Download QR Code</button>
+
+          <!-- Advanced Options Accordion -->
+          <div class="accordion">
+            <div class="accordion-header" id="advancedHeader">
+              Advanced Options ▼
+            </div>
+            <div class="accordion-content" id="advancedContent">
+              <h4 style="margin-bottom: 1rem">Colors</h4>
+              <div class="color-grid">
+                <div class="form-group">
+                  <label for="bgColor">Background:</label>
+                  <input type="color" id="bgColor" value="#ffffff" />
+                </div>
+                <div class="form-group">
+                  <label for="dotsColor">Dots:</label>
+                  <input type="color" id="dotsColor" value="#000000" />
+                </div>
+                <div class="form-group">
+                  <label for="cornerSquareColor">Corner Square:</label>
+                  <input type="color" id="cornerSquareColor" value="#000000" />
+                </div>
+                <div class="form-group">
+                  <label for="cornerDotColor">Corner Dot:</label>
+                  <input type="color" id="cornerDotColor" value="#000000" />
+                </div>
+              </div>
+
+              <h4 style="margin: 1.5rem 0 1rem">Logo (Optional)</h4>
+              <div class="form-group">
+                <input
+                  type="file"
+                  id="logoInput"
+                  accept="image/*"
+                  style="display: block"
+                />
+                <img id="logoPreview" class="hidden" alt="Logo" />
+                <button
+                  id="clearLogo"
+                  class="hidden"
+                  style="
+                    margin-top: 0.5rem;
+                    background: #dc3545;
+                    padding: 0.3rem 0.6rem;
+                    font-size: 0.9rem;
+                  "
+                >
+                  Clear
+                </button>
+              </div>
+
+              <h4 style="margin: 1.5rem 0 1rem">Download Format</h4>
+              <div class="form-group">
+                <select id="fileFormat">
+                  <option value="png">PNG</option>
+                  <option value="svg">SVG</option>
+                  <option value="jpeg">JPEG</option>
+                  <option value="webp">WebP</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: QR Preview -->
+        <div>
+          <div id="qrPlaceholder">QR code will appear here</div>
+          <div id="qrMount"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let qrCode;
+      let logoDataURL = null;
+
+      function createQrCode() {
+        qrCode = new QRCodeStyling({
+          width: 300,
+          height: 300,
+          type: "svg",
+          data: "",
+          image: undefined,
+          dotsOptions: { type: "square", color: "#000000" },
+          backgroundOptions: { color: "#ffffff" },
+          cornersSquareOptions: { type: "square", color: "#000000" },
+          cornersDotOptions: { type: "square", color: "#000000" },
+          imageOptions: {
+            hideBackgroundDots: true,
+            imageSize: 0.4,
+            margin: 7,
+          },
+        });
+
+        const mount = document.getElementById("qrMount");
+        mount.innerHTML = "";
+        qrCode.append(mount);
+      }
+
+      createQrCode();
+
+      function togglePlaceholder(show) {
+        document.getElementById("qrPlaceholder").style.display = show
+          ? "block"
+          : "none";
+        document.getElementById("qrMount").style.display = show
+          ? "none"
+          : "flex";
+      }
+
+      // Text input
+      document.getElementById("textInput").addEventListener("input", (e) => {
+        const data = e.target.value.trim();
+        if (data) {
+          qrCode.update({ data });
+          togglePlaceholder(false);
+          document.getElementById("downloadBtn").disabled = false;
+        } else {
+          qrCode.update({ data: "" });
+          togglePlaceholder(true);
+          document.getElementById("downloadBtn").disabled = true;
+        }
+      });
+
+      // Logo upload
+      document.getElementById("logoInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            logoDataURL = event.target.result;
+            document.getElementById("logoPreview").src = logoDataURL;
+            document.getElementById("logoPreview").classList.remove("hidden");
+            document.getElementById("clearLogo").classList.remove("hidden");
+            updateQRCode();
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      // Clear logo
+      document.getElementById("clearLogo").addEventListener("click", () => {
+        logoDataURL = null;
+        document.getElementById("logoInput").value = "";
+        document.getElementById("logoPreview").classList.add("hidden");
+        document.getElementById("clearLogo").classList.add("hidden");
+        updateQRCode();
+      });
+
+      // Update QR code
+      function updateQRCode() {
+        const options = {
+          backgroundOptions: {
+            color: document.getElementById("bgColor").value,
+          },
+          dotsOptions: {
+            color: document.getElementById("dotsColor").value,
+            type: document.getElementById("dotsStyle").value,
+          },
+          cornersSquareOptions: {
+            color: document.getElementById("cornerSquareColor").value,
+            type: document.getElementById("cornerSquareStyle").value,
+          },
+          cornersDotOptions: {
+            color: document.getElementById("cornerDotColor").value,
+            type: "square",
+          },
+        };
+
+        if (logoDataURL) {
+          options.image = logoDataURL;
+          options.imageOptions = {
+            hideBackgroundDots: true,
+            imageSize: 0.4,
+            margin: 7,
+          };
+        } else {
+          options.image = undefined;
+        }
+
+        qrCode.update(options);
+      }
+
+      // Event listeners
+      ["bgColor", "dotsColor", "cornerSquareColor", "cornerDotColor"].forEach(
+        (id) => {
+          document.getElementById(id).addEventListener("change", updateQRCode);
+        }
+      );
+
+      ["dotsStyle", "cornerSquareStyle"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateQRCode);
+      });
+
+      // Accordion toggle
+      document
+        .getElementById("advancedHeader")
+        .addEventListener("click", () => {
+          const content = document.getElementById("advancedContent");
+          const header = document.getElementById("advancedHeader");
+
+          if (content.classList.contains("show")) {
+            content.classList.remove("show");
+            header.textContent = "Advanced Options ▼";
+          } else {
+            content.classList.add("show");
+            header.textContent = "Advanced Options ▲";
+          }
+        });
+
+      // Download
+      document.getElementById("downloadBtn").addEventListener("click", () => {
+        let name = document.getElementById("fileName").value.trim();
+        if (!name) name = "qr-code";
+
+        const extension = document.getElementById("fileFormat").value;
+        qrCode.download({ name, extension });
+      });
+
+      togglePlaceholder(true);
+    </script>
+  </body>
+</html>

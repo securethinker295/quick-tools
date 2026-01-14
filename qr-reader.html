@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QR Code Reader</title>
+    <script src="https://unpkg.com/@zxing/library@latest"></script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      #mainContent {
+        display: none;
+      }
+      #mainContent.show {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+      }
+      #result {
+        white-space: pre-wrap;
+        background: #f5f5f5;
+        padding: 1rem;
+        border-radius: 4px;
+        margin-top: 1rem;
+        word-break: break-all;
+      }
+      #resultContainer {
+        display: none;
+      }
+      #previewContainer {
+        display: none;
+      }
+      .image-wrapper {
+        position: relative;
+        display: inline-block;
+      }
+      #imagePreview {
+        max-width: 400px;
+        max-height: 400px;
+        display: block;
+        border-radius: 4px;
+      }
+      #removeBtn {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+        border-radius: 4px;
+        z-index: 10;
+      }
+      #removeBtn:hover {
+        background: #c82333;
+      }
+      .hidden {
+        display: none;
+      }
+      #status {
+        color: #666;
+        font-style: italic;
+      }
+      .link-btn {
+        margin-left: 0.5rem;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.9rem;
+      }
+      @media (max-width: 768px) {
+        #mainContent.show {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>QR Code Reader</h1>
+      <p><a href="index.html">← Back to Home</a></p>
+
+      <div class="upload-area" id="uploadArea">
+        <p>Click to upload or drag & drop a QR code image</p>
+        <p style="font-size: 0.9rem; color: #666">
+          Paste from clipboard (Ctrl/Cmd+V)
+        </p>
+        <button onclick="document.getElementById('uploader').click()">
+          Choose File
+        </button>
+        <input type="file" id="uploader" accept="image/*" />
+      </div>
+
+      <div id="mainContent">
+        <!-- Left: Results -->
+        <div>
+          <p id="status"></p>
+          <div id="resultContainer">
+            <h3>Decoded Data</h3>
+            <button id="copyBtn">Copy Text</button>
+            <a id="openLink" class="btn link-btn hidden" target="_blank"
+              >Open Link</a
+            >
+            <div id="result"></div>
+          </div>
+        </div>
+
+        <!-- Right: Image Preview -->
+        <div id="previewContainer">
+          <div class="image-wrapper">
+            <button id="removeBtn">✕ Remove</button>
+            <img id="imagePreview" alt="Preview" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const uploader = document.getElementById("uploader");
+      const uploadArea = document.getElementById("uploadArea");
+      const mainContent = document.getElementById("mainContent");
+      const previewContainer = document.getElementById("previewContainer");
+      const imagePreview = document.getElementById("imagePreview");
+      const removeBtn = document.getElementById("removeBtn");
+      const resultContainer = document.getElementById("resultContainer");
+      const result = document.getElementById("result");
+      const copyBtn = document.getElementById("copyBtn");
+      const status = document.getElementById("status");
+      const openLink = document.getElementById("openLink");
+
+      const codeReader = new ZXing.BrowserMultiFormatReader();
+
+      async function handleFile(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          imagePreview.src = e.target.result;
+          uploadArea.style.display = "none";
+          mainContent.classList.add("show");
+          previewContainer.style.display = "block";
+          processImage(e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      async function processImage(imageSrc) {
+        status.textContent = "Scanning QR code...";
+        status.style.color = "#666";
+        resultContainer.style.display = "none";
+
+        try {
+          const img = new Image();
+          img.onload = async () => {
+            try {
+              const result_data = await codeReader.decodeFromImageElement(img);
+
+              result.textContent = result_data.text;
+              status.textContent = "QR code decoded successfully!";
+              status.style.color = "#28a745";
+              resultContainer.style.display = "block";
+
+              // Check if it's a URL
+              if (
+                result_data.text.startsWith("http://") ||
+                result_data.text.startsWith("https://")
+              ) {
+                openLink.href = result_data.text;
+                openLink.classList.remove("hidden");
+              } else {
+                openLink.classList.add("hidden");
+              }
+            } catch (err) {
+              result.textContent = "No QR code found in image.";
+              status.textContent = "No QR code detected.";
+              status.style.color = "#dc3545";
+              resultContainer.style.display = "block";
+              openLink.classList.add("hidden");
+            }
+          };
+          img.src = imageSrc;
+        } catch (error) {
+          result.textContent = "Error processing image.";
+          status.textContent = "Error occurred.";
+          status.style.color = "#dc3545";
+          resultContainer.style.display = "block";
+          openLink.classList.add("hidden");
+        }
+      }
+
+      uploader.addEventListener("change", (e) => {
+        handleFile(e.target.files[0]);
+      });
+
+      uploadArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadArea.classList.add("drag-over");
+      });
+
+      uploadArea.addEventListener("dragleave", () => {
+        uploadArea.classList.remove("drag-over");
+      });
+
+      uploadArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove("drag-over");
+        handleFile(e.dataTransfer.files[0]);
+      });
+
+      document.addEventListener("paste", (e) => {
+        const items = e.clipboardData.items;
+        for (let item of items) {
+          if (item.type.startsWith("image/")) {
+            handleFile(item.getAsFile());
+            break;
+          }
+        }
+      });
+
+      removeBtn.addEventListener("click", () => {
+        mainContent.classList.remove("show");
+        previewContainer.style.display = "none";
+        resultContainer.style.display = "none";
+        status.textContent = "";
+        uploadArea.style.display = "block";
+        uploader.value = "";
+        imagePreview.src = "";
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(result.textContent);
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => {
+            copyBtn.textContent = "Copy Text";
+          }, 2000);
+        } catch (err) {
+          console.error("Failed to copy:", err);
+        }
+      });
+    </script>
+  </body>
+</html>
